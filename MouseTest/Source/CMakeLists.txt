@@ -28,6 +28,8 @@ set(PICO_BOARD pico2 CACHE STRING "Board type")
 # Pull in Raspberry Pi Pico SDK (must be before project)
 include(pico_sdk_import.cmake)
 
+set(COMMON_DIR "${CMAKE_CURRENT_LIST_DIR}/../../../RP2350/Common")
+
 project(MouseTest C CXX ASM)
 
 # Initialise the Raspberry Pi Pico SDK
@@ -35,15 +37,19 @@ pico_sdk_init()
 
 # Add executable. Default name is the project name, version 0.1
 
-add_executable(MouseTest MouseTest.c VicChars.c)
+add_executable(MouseTest
+    MouseTest.c
+    ${COMMON_DIR}/vga111.c
+    ${COMMON_DIR}/VicChars.c
+)
 
 pico_set_program_name(MouseTest "MouseTest")
 pico_set_program_version(MouseTest "0.1")
 
 # Generate PIO header
-pico_generate_pio_header(MouseTest ${CMAKE_CURRENT_LIST_DIR}/hsync.pio)
-pico_generate_pio_header(MouseTest ${CMAKE_CURRENT_LIST_DIR}/vsync.pio)
-pico_generate_pio_header(MouseTest ${CMAKE_CURRENT_LIST_DIR}/rgb.pio)
+pico_generate_pio_header(MouseTest ${COMMON_DIR}/hsync.pio)
+pico_generate_pio_header(MouseTest ${COMMON_DIR}/vsync.pio)
+pico_generate_pio_header(MouseTest ${COMMON_DIR}/rgb.pio)
 
 # Modify the below lines to enable/disable output over UART/USB
 pico_enable_stdio_uart(MouseTest 0)
@@ -54,17 +60,16 @@ target_link_libraries(MouseTest pico_stdlib)
 
 # Add the standard include files to the build
 target_include_directories(MouseTest PRIVATE
-  ${CMAKE_CURRENT_LIST_DIR}
-  ${CMAKE_CURRENT_LIST_DIR}/.. # for our common lwipopts or any other standard includes, if required
+    ${CMAKE_CURRENT_LIST_DIR}
+    ${COMMON_DIR}
+    ${CMAKE_CURRENT_LIST_DIR}/.. # for our common lwipopts or any other standard includes, if required
 )
 
 # Add any user requested libraries
 target_link_libraries(MouseTest 
-        hardware_spi
-        hardware_dma
-        hardware_pio
-        pico_multicore
-        )
+    hardware_dma
+    hardware_pio
+    pico_multicore
+)
 
 pico_add_extra_outputs(MouseTest)
-
