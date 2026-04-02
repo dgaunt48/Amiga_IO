@@ -28,6 +28,8 @@ set(PICO_BOARD pico2 CACHE STRING "Board type")
 # Pull in Raspberry Pi Pico SDK (must be before project)
 include(pico_sdk_import.cmake)
 
+set(COMMON_DIR "${CMAKE_CURRENT_LIST_DIR}/../../../RP2350/Common")
+
 project(KeyboardTest C CXX ASM)
 
 # Initialise the Raspberry Pi Pico SDK
@@ -35,15 +37,20 @@ pico_sdk_init()
 
 # Add executable. Default name is the project name, version 0.1
 
-add_executable(KeyboardTest KeyboardTest.c VicChars.c Keyboard_A500.c)
+add_executable(KeyboardTest
+    KeyboardTest.c
+    Keyboard_A500.c
+    ${COMMON_DIR}/vga111.c
+    ${COMMON_DIR}/VicChars.c
+)
 
 pico_set_program_name(KeyboardTest "KeyboardTest")
 pico_set_program_version(KeyboardTest "0.1")
 
 # Generate PIO header
-pico_generate_pio_header(KeyboardTest ${CMAKE_CURRENT_LIST_DIR}/hsync.pio)
-pico_generate_pio_header(KeyboardTest ${CMAKE_CURRENT_LIST_DIR}/vsync.pio)
-pico_generate_pio_header(KeyboardTest ${CMAKE_CURRENT_LIST_DIR}/rgb.pio)
+pico_generate_pio_header(KeyboardTest ${COMMON_DIR}/hsync.pio)
+pico_generate_pio_header(KeyboardTest ${COMMON_DIR}/vsync.pio)
+pico_generate_pio_header(KeyboardTest ${COMMON_DIR}/rgb.pio)
 
 # Modify the below lines to enable/disable output over UART/USB
 pico_enable_stdio_uart(KeyboardTest 0)
@@ -55,16 +62,15 @@ target_link_libraries(KeyboardTest pico_stdlib)
 # Add the standard include files to the build
 target_include_directories(KeyboardTest PRIVATE
   ${CMAKE_CURRENT_LIST_DIR}
+  ${COMMON_DIR}
   ${CMAKE_CURRENT_LIST_DIR}/.. # for our common lwipopts or any other standard includes, if required
 )
 
 # Add any user requested libraries
-target_link_libraries(KeyboardTest 
-        hardware_spi
-        hardware_dma
-        hardware_pio
-        pico_multicore
-        )
+target_link_libraries(KeyboardTest
+    hardware_dma
+    hardware_pio
+    pico_multicore
+)
 
 pico_add_extra_outputs(KeyboardTest)
-
